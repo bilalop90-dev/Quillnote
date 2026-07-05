@@ -1,0 +1,18 @@
+# Maven / Spring Boot
+quill-api/target/
+
+# Node
+node_modules/
+
+# Secrets / env
+.env
+.env.*
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

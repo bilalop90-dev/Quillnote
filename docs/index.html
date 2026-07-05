@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quillnote</title>
+    <meta name="description" content="Quillnote — turn typed text into realistic handwritten notes, 100% in your browser. Nothing you write ever leaves your device.">
+
+    <!-- Favicons -->
+    <link rel="icon" href="favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <!-- Google Fonts: Inter + JetBrains Mono (UI, same brand set as the other
+         tools) plus the curated handwriting set used for rendering -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Kalam&family=Homemade+Apple&family=Shadows+Into+Light&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <span class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                    <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                    <path d="M2 2l7.586 7.586"></path>
+                    <circle cx="11" cy="11" r="2"></circle>
+                </svg>
+            </span>
+            <span class="brand-name">Quillnote</span>
+        </div>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme">
+            <!-- icon injected by app.js based on active theme -->
+        </button>
+    </nav>
+
+    <main class="container">
+
+        <!-- HERO -->
+        <section class="hero">
+            <h1>Type it. Get it <span class="highlight">handwritten</span>.</h1>
+            <p class="hero-sub">Turn typed text into a realistic handwritten note on ruled, blank, parchment, or grid paper — then export it as a PNG or a multi-page PDF. Everything renders in your browser.</p>
+        </section>
+
+        <!-- ZERO TRUST NOTICE -->
+        <div class="trust-badge is-ready">
+            <span class="trust-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+            </span>
+            <span class="trust-text">Zero-trust mode — nothing you write is ever uploaded. Rendering and export happen entirely on this device.</span>
+        </div>
+
+        <div class="workspace">
+
+            <!-- ══════════════ CONTROLS ══════════════ -->
+            <section class="panel controls-panel">
+
+                <label class="field-label" for="inText">Your note</label>
+                <textarea id="inText" class="field field-area" rows="9" spellcheck="false"
+                    placeholder="Dear diary,&#10;&#10;Today I typed a note and it came out handwritten. Nothing I wrote left my browser — I checked the network tab.&#10;&#10;Signed, a very relaxed person"></textarea>
+                <p class="capacity-note" id="capacityCounter" title="Live estimate from the selected font, size, spacing, and page metrics">&nbsp;</p>
+                <p class="soft-warning" id="lengthWarning" hidden>That's a very long note — rendering may get slow. Consider splitting it up.</p>
+
+                <label class="field-label">Handwriting style</label>
+                <div class="font-grid" id="fontPicker">
+                    <button class="font-chip is-active" data-font="Caveat" type="button" style="font-family:'Caveat', cursive">Caveat</button>
+                    <button class="font-chip" data-font="Kalam" type="button" style="font-family:'Kalam', cursive">Kalam</button>
+                    <button class="font-chip" data-font="Patrick Hand" type="button" style="font-family:'Patrick Hand', cursive">Patrick Hand</button>
+                    <button class="font-chip" data-font="Shadows Into Light" type="button" style="font-family:'Shadows Into Light', cursive">Shadows Into Light</button>
+                    <button class="font-chip" data-font="Homemade Apple" type="button" style="font-family:'Homemade Apple', cursive">Homemade Apple</button>
+                </div>
+
+                <label class="field-label">Paper</label>
+                <div class="seg-group" id="paperPicker">
+                    <button class="seg is-active" data-paper="ruled" type="button">Ruled notebook</button>
+                    <button class="seg" data-paper="blank" type="button">Blank</button>
+                    <button class="seg" data-paper="parchment" type="button">Parchment</button>
+                    <button class="seg" data-paper="grid" type="button">Grid paper</button>
+                </div>
+
+                <label class="field-label">Ink</label>
+                <div class="ink-row" id="inkPicker">
+                    <button class="ink-swatch is-active" data-ink="#1e3a8a" type="button" style="--swatch:#1e3a8a" aria-label="Blue ink"></button>
+                    <button class="ink-swatch" data-ink="#1f2328" type="button" style="--swatch:#1f2328" aria-label="Black ink"></button>
+                    <button class="ink-swatch" data-ink="#9c1f1f" type="button" style="--swatch:#9c1f1f" aria-label="Red ink"></button>
+                    <button class="ink-swatch" data-ink="#14532d" type="button" style="--swatch:#14532d" aria-label="Green ink"></button>
+                    <label class="ink-custom" title="Custom ink color">
+                        <input type="color" id="inkCustom" value="#5b21b6">
+                        <span>Custom</span>
+                    </label>
+                </div>
+
+                <label class="field-label">Selection ink</label>
+                <div class="ink-row" id="selInkPicker">
+                    <button class="ink-swatch" data-selink="#1e3a8a" type="button" style="--swatch:#1e3a8a" aria-label="Color selection blue"></button>
+                    <button class="ink-swatch" data-selink="#1f2328" type="button" style="--swatch:#1f2328" aria-label="Color selection black"></button>
+                    <button class="ink-swatch" data-selink="#9c1f1f" type="button" style="--swatch:#9c1f1f" aria-label="Color selection red"></button>
+                    <button class="ink-swatch" data-selink="#14532d" type="button" style="--swatch:#14532d" aria-label="Color selection green"></button>
+                    <label class="ink-custom" title="Custom selection color">
+                        <input type="color" id="selInkCustom" value="#d97706">
+                        <span>Custom</span>
+                    </label>
+                    <button class="seg sel-reset" data-selink="default" type="button">Reset</button>
+                </div>
+                <p class="sel-hint" id="selInkHint">Select text in your note above, then tap a color to ink just that part.</p>
+
+                <div class="slider-row">
+                    <div class="slider-block">
+                        <label class="field-label" for="optSize">Size <span class="slider-val" id="sizeVal">34</span></label>
+                        <input type="range" id="optSize" min="22" max="56" value="34" step="1">
+                    </div>
+                    <div class="slider-block">
+                        <label class="field-label" for="optSpacing">Line spacing <span class="slider-val" id="spacingVal">1.6</span></label>
+                        <input type="range" id="optSpacing" min="1.2" max="2.4" value="1.6" step="0.1">
+                    </div>
+                    <div class="slider-block">
+                        <label class="field-label" for="optJitter">Messiness <span class="slider-val" id="jitterVal">Natural</span></label>
+                        <input type="range" id="optJitter" min="0" max="10" value="5" step="1">
+                    </div>
+                </div>
+
+                <label class="field-label">Crossed-out mistakes</label>
+                <div class="seg-group" id="mistakePicker">
+                    <button class="seg is-active" data-mistakes="0" type="button">None</button>
+                    <button class="seg" data-mistakes="1" type="button">Low</button>
+                    <button class="seg" data-mistakes="2" type="button">Medium</button>
+                </div>
+
+                <div class="export-actions">
+                    <button class="btn btn-primary" id="exportPng" type="button">
+                        <span class="btn-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        </span>
+                        PNG
+                    </button>
+                    <button class="btn btn-secondary" id="exportPdf" type="button">
+                        <span class="btn-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                        </span>
+                        PDF
+                    </button>
+                </div>
+                <p class="export-note" id="exportNote">PNG saves the first page · PDF includes every page</p>
+                <p class="export-error" id="exportError" hidden></p>
+
+                <div class="doc-convert">
+                    <label class="field-label">Convert a document</label>
+                    <p class="doc-hint">Upload a PDF or DOCX — its text is extracted on this device (never uploaded) and rewritten as handwritten pages using the style above. You can review and edit every page before downloading.</p>
+                    <label class="btn btn-secondary doc-pick">
+                        <input type="file" id="docFile" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+                        <span class="btn-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        </span>
+                        Choose PDF or DOCX
+                    </label>
+                    <p class="doc-status" id="docStatus" hidden></p>
+                    <div id="docEstimate" hidden>
+                        <p class="doc-estimate-text" id="docEstimateText"></p>
+                        <button class="btn btn-primary doc-load" id="docLoad" type="button">Load into editor for preview &amp; edits</button>
+                    </div>
+                    <div id="docDownload" hidden>
+                        <p class="doc-hint doc-download-hint">Happy with the preview? Bundle every page:</p>
+                        <div class="export-actions">
+                            <button class="btn btn-primary" id="docZip" type="button">ZIP of PNGs</button>
+                            <button class="btn btn-secondary" id="docPdf" type="button">Handwritten PDF</button>
+                        </div>
+                    </div>
+                    <div class="doc-progress" id="docProgress" hidden><div class="doc-progress-bar" id="docProgressBar"></div></div>
+                </div>
+            </section>
+
+            <!-- ══════════════ PREVIEW ══════════════ -->
+            <section class="preview-panel">
+                <div class="preview-head">
+                    <span class="preview-title">Preview</span>
+                    <span class="page-count" id="pageCount">1 page</span>
+                </div>
+                <div class="pages" id="pages">
+                    <!-- page canvases injected by app.js -->
+                </div>
+                <p class="gen-note">Rendered locally — your words never leave this tab.</p>
+            </section>
+        </div>
+
+        <!-- HOW THIS WORKS -->
+        <details class="how-section" id="how-it-works">
+            <summary>
+                <span class="how-title">
+                    <span class="how-title-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
+                    </span>
+                    How this works
+                </span>
+                <span class="how-chevron" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </span>
+            </summary>
+
+            <ol class="how-steps">
+                <li class="how-step">
+                    <span class="how-step-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg>
+                    </span>
+                    <p>You type; your browser draws. The text is laid out word by word on an HTML5 canvas using real handwriting fonts, with tiny per-character tilts and baseline wobbles so it doesn't look robotically uniform.</p>
+                </li>
+                <li class="how-step">
+                    <span class="how-step-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line></svg>
+                    </span>
+                    <p>The paper is drawn too — ruled lines, parchment grain, and grid squares are generated on the canvas, and the ruling always matches your line spacing so the writing sits on the lines.</p>
+                </li>
+                <li class="how-step">
+                    <span class="how-step-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    </span>
+                    <p>Export happens on this device: PNG comes straight off the canvas, and PDFs are assembled page by page with a JavaScript library (jsPDF) right in the tab. There is no upload step to skip — one never existed.</p>
+                </li>
+                <li class="how-step">
+                    <span class="how-step-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    </span>
+                    <p>No account, no history, no server that could read your notes. Refresh the page and everything is gone. The only network traffic is the page's own static files and fonts.</p>
+                </li>
+            </ol>
+
+            <p class="how-verify">You can verify this yourself: open DevTools → Network tab → type and export a note. You will see zero outbound requests after the page's own static assets load.</p>
+        </details>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p>Your words never leave your browser. <a href="#how-it-works" class="footer-link">How this works
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="footer-arrow" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+        </a></p>
+    </footer>
+
+    <!-- jsPDF (client-side PDF assembly) — pinned version, loaded from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
